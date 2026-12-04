@@ -2,7 +2,7 @@
 
 This coursework project uses simulation to investigate ecological and evolutionary questions. Part One compares deterministic and stochastic versions of a stage-structured population model and estimates how initial population size affects extinction risk.
 
-Part Two examines how the initial species composition of a neutral community affects species richness and abundance. Part Three asks how three grassland recruitment mechanisms affect the time to local extinction of an initially rare plant. A constant reproductive advantage was the baseline experiment.
+Part Two examines how the initial species composition of a neutral community affects species richness and abundance. Part Three asks how three grassland recruitment mechanisms affect the time to local extinction of an initially rare plant. A follow-up experiment combines selective grazing and larger seeds. A constant reproductive advantage was the baseline experiment.
 
 ## Reproduce the figures
 
@@ -13,11 +13,14 @@ Run these commands from the project root with R and Cairo PDF support. The Part 
 | One | `Rscript coursework/Part1_summarise.R coursework/cluster_results` | [Population trajectories and extinction risk](results/part1_demographic_population.pdf) |
 | Two | `Rscript coursework/Part2_local.R` | [Neutral community richness and abundance](results/part2_neutral_community.pdf) |
 | Three, constant-advantage baseline | `Rscript coursework/Part3_summarise.R` | [Extinction risk by reproductive advantage](results/part3_cluster/part3_extinction.pdf) and [summary table](results/part3_cluster/part3_extinction_summary.csv) |
-| Three, grassland experiment | `Rscript coursework/Part3_mechanisms.R summarise` | [Formal grassland results](results/part3_grassland_cluster/part3_grassland.pdf) and [summary table](results/part3_grassland_cluster/part3_grassland.csv) |
+| Three, original four grassland scenarios | `Rscript coursework/Part3_mechanisms.R summarise` | [Four-scenario results](results/part3_grassland_cluster/part3_grassland.pdf) and [summary table](results/part3_grassland_cluster/part3_grassland.csv) |
+| Three, final five-scenario comparison | `Rscript coursework/Part3_combined.R summarise` | [Five-scenario results](results/part3_combined_cluster/part3_combined.pdf) and [summary table](results/part3_combined_cluster/part3_combined.csv) |
 
 For the grassland experiment, submit `qsub coursework/Part3_grassland_submit.sh` from the project root on HPC. Download `grassland_job_01.rds` through `grassland_job_20.rds` into `results/part3_grassland_cluster/` before summarising. Run `Rscript coursework/Part3_mechanisms.R` for the 100-run-per-scenario local pilot.
 
-The [grassland model workflow](results/part3_grassland_workflow.pdf) shows the four recruitment scenarios used in the formal experiment. The [baseline diagram](results/part3_model_workflow.pdf) shows the earlier constant-advantage model. The PBS submission scripts are in `coursework/`, and the sampled output and error logs are in `coursework/cluster_logs/`.
+For the combined treatment, submit `qsub coursework/Part3_combined_submit.sh` from the project root on HPC. The final comparison reads the existing four-scenario outputs and `combined_job_01.rds` through `combined_job_20.rds` in `results/part3_combined_cluster/`.
+
+The [grassland model workflow](results/part3_grassland_workflow.pdf) shows the five recruitment scenarios used in the final comparison. The [baseline diagram](results/part3_model_workflow.pdf) shows the earlier constant-advantage model. The PBS submission scripts are in `coursework/`, and the sampled output and error logs are in `coursework/cluster_logs/`.
 
 ## Development diary
 
@@ -96,3 +99,9 @@ Codex adapted the same simulation code for both the local pilot and PBS batches.
 The grassland experiment ran on PBS as array `97915[].pbs-8`. The 20 downloaded files provided 1,000 runs per scenario. I retained three standard output logs and three error logs. By event 2,000, local extinction occurred in 76.1% of neutral runs, 67.8% of selective-grazing runs, 55.2% of larger-seed runs and 69.5% of post-tillage runs. The grazing and tillage scenarios changed order between events 500 and 2,000. This gave me a reason to show the timing of local loss alongside the final proportions.
 
 I chose to retain the four scenarios for the report. When reviewing panel (b), I noticed that the number of surviving runs needed an explicit denominator.
+
+### 4 December 2026, 12:08 GMT | Combined grazing and seed-size scenario
+
+After discussing the project with the lecturer, I added a scenario in which the focal plant has the larger-seed advantage and its competitors are more affected by selective grazing. The focal-to-background recruitment weight ratio is 1.10 on ordinary events and 1.21 on grazing events. I submitted PBS array `100148[].pbs-8`, checked its 20 output files and retained three error and three standard output logs. The 1,000 HPC runs reproduced the local run with the same seeds and were used in place of it in the final comparison.
+
+At event 200, cumulative local extinction was 11.3% in both the combined and larger-seed-only scenarios. By event 2,000, it was 46.5% in the combined scenario and 55.2% with larger seeds alone. The timing of that difference led me to retain the cumulative curve alongside the distribution of first extinction events. I used Codex to implement and check the combined rule, prepare the PBS scripts and revise the Part Three workflow figure, result figure and report.
